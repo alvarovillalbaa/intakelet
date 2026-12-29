@@ -148,3 +148,7 @@ Last updated: 2026-11-15
   New CI227seconds plus earlier250 =477/1200seconds. Do not recreate controls
   or rerun unchanged closed flows. Inspect remote main; local dirty HEAD stays
   77d6fc626c4b6386767a4bc19af69d85f7b0dff0 and must not overwrite publication.
+
+## Documentation
+
+Use [the reference catalog](REFERENCES.md) to find implementation owners, [sources](SOURCES.md) for provenance and [evidence limits](GAPS.md) before extending a claim.
