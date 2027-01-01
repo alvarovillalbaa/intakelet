@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Intakelet · Which contacts should make the cut?</title>
+<style>
+:root{--accent:#00695a;--soft:color-mix(in srgb,var(--accent) 9%,white);--ink:#17202b;--muted:#526171;--line:#d5dde5;--bad:#aa361b;--good:#117053}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f5f7fa;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1120px,93%);margin:auto;padding:28px 0}
+header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:28px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{font-size:23px;font-weight:720;letter-spacing:-.7px;display:flex;align-items:center;gap:11px}
+.brand svg{height:36px;width:36px;background:var(--accent);border-radius:11px}
+header small{color:var(--accent)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,4vw,47px);letter-spacing:-.046em;line-height:1.13}
+h2{font-size:22px;letter-spacing:-.03em}
+p{color:var(--muted)}
+main>p{margin:8px 0 24px;font-size:17px}
+small,.mono,code{font:14px/1.5 ui-monospace,Consolas,monospace}
+small{display:block;text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:600;color:var(--muted)}
+.bench{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+section,aside{min-width:0;background:white;border:1px solid var(--line);border-radius:19px;padding:24px;box-shadow:0 5px 16px #2c456805}
+aside{background:#152234;color:white;border-color:transparent}
+aside p,aside small{color:#c0cfdd}
+aside h2{font-size:30px;margin:6px 0 9px}
+button,input,select{font:inherit}
+button,select{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 15px;border-radius:9px;font-weight:600;cursor:pointer}
+button:hover:enabled,select:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ec9211;outline-offset:3px}
+button[aria-pressed=true],button.primary{color:white;background:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+.actions{justify-content:flex-start;gap:9px}
+input{accent-color:var(--accent)}
+footer{margin-top:18px;font-size:14px;color:var(--muted)}
+@media(max-width:850px){.bench{grid-template-columns:1fr}section,aside{padding:18px}main{padding-top:16px}header{margin-bottom:18px}}
+body{background:#f3f8f6}.bench{grid-template-columns:1.55fr 1fr}
+section{padding:21px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:18px}
+th,td{text-align:left;padding:10px 6px;border-bottom:1px solid #e3ebe9}
+th{font-weight:550;color:var(--muted)}
+td:first-child{width:60px}
+td:last-child{font-weight:600;color:var(--accent)}
+tr[data-state=issue] td:last-child{color:var(--bad)}
+tr[data-state=excluded] td{color:#657176;background:#f4f6f7}
+label{display:flex;align-items:center;gap:6px;cursor:pointer}
+input{width:18px;height:18px}
+section p{font-size:14px;margin-top:17px}
+aside{background:#103831}
+#summary{display:flex;gap:6px;margin:12px 0}
+#summary div{flex:1;background:#ffffff12;border-radius:10px;padding:12px}
+#summary strong{font-size:27px}
+aside small,aside p{color:#c4e3de}
+#message{font-size:15px;min-height:44px}
+#review{margin-top:11px;background:#a0f3db;border-color:#a0f3db;color:#123830}
+#result{font:14px/1.6 monospace;white-space:pre-wrap;color:#c0f4e3;margin-top:12px}
+@media(max-width:970px){.bench{grid-template-columns:1fr}}
+@media(max-width:570px){table{font-size:13px}th,td{padding:10px 2px;overflow-wrap:anywhere}td:first-child{width:42px}td:nth-child(3){max-width:83px}section,aside{padding:12px}#summary div{padding:8px}#summary small{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17v10h22V17M11 18l7 5 7-5M18 7v15M7 18h4m14 0h4"/></svg>Intakelet</div>
+<small>Offline demo &nbsp; / &nbsp; Contact review</small>
+</header>
+<h1>Which contacts should make the cut?</h1>
+<p>Resolve a conflicting company name, exclude an invalid row and see where duplicate records came from.</p>
+<div class="bench">
+<section>
+<div class="row"><h2>contacts.csv</h2><button id="reset">Restore all rows</button></div>
+<table>
+<thead><tr><th>Keep</th><th>Name</th><th>Email</th><th>Company</th><th>Review</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p>Uncheck rows to explicitly exclude them. This synthetic file maps Email to the contact identity. Row numbers count data rows only.</p>
+</section>
+<aside aria-live="polite">
+<small>Plan preview</small>
+<h2 id="decision"></h2>
+<div id="summary">
+<div><small>Selected</small><strong id="selected"></strong></div>
+<div><small>Issues</small><strong id="issues"></strong></div>
+<div><small>Excluded</small><strong id="excluded"></strong></div>
+</div>
+<p id="message"></p>
+<button id="review">Inspect sources</button>
+<div id="result"></div>
+</aside>
+</div>
+<footer>Illustration of the contact rules in src/plan.mjs. This example only handles the five sample rows. No upload, workspace access or writes.</footer>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const contacts = [
+  ['Ana', 'ana@example.org', 'Reed'],
+  ['Leo', 'leo@example.org', 'Kite'],
+  ['Mia', 'mia@', 'Fern'],
+  ['Ana', 'ana@example.org', 'Oak'],
+  ['Leo', 'leo@example.org', 'Kite']
+];
+const body = byId('rows');
+let details = false;
+for (const [i, fields] of contacts.entries()) {
+  const row = body.insertRow();
+  const label = document.createElement('label');
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.id = 'keep' + (i + 1);
+  box.setAttribute('aria-label', 'Keep row ' + (i + 1));
+  box.checked = true;
+  box.onchange = () => { details = false; render(); };
+  label.append(box, String(i + 1));
+  row.insertCell().append(label);
+  for (const field of fields) row.insertCell().textContent = field;
+  row.insertCell();
+}
+
+function render() {
+  const groups = new Map();
+  const states = contacts.map(() => 'Excluded');
+  let chosen = 0;
+  contacts.forEach(([name, email, company], i) => {
+    if (!byId('keep' + (i + 1)).checked) return;
+    chosen++;
+    if (!email.endsWith('@example.org')) {
+      states[i] = 'Invalid';
+      return;
+    }
+    const group = groups.get(email) || [];
+    group.push({ name, company, i });
+    groups.set(email, group);
+  });
+  const sources = [];
+  for (const group of groups.values()) {
+    const first = group[0];
+    const differs = group.some(item => item.company !== first.company || item.name !== first.name);
+    group.forEach(({i}, index) => {
+      states[i] = differs ? 'Conflict' : index ? 'Duplicate' : 'Ready';
+    });
+    if (!differs) sources.push(first.name + ' · ' + first.company + '  ←  ' + group.map(x => '#' + (x.i + 1)).join(', '));
+  }
+  let issues = 0;
+  states.forEach((state, i) => {
+    const issue = state === 'Invalid' || state === 'Conflict';
+    if (issue) issues++;
+    body.rows[i].cells[4].textContent = state;
+    body.rows[i].dataset.state = issue ? 'issue' : state.toLowerCase();
+  });
+  const ready = chosen > 0 && issues === 0;
+  byId('selected').textContent = chosen;
+  byId('issues').textContent = issues;
+  byId('excluded').textContent = contacts.length - chosen;
+  byId('decision').textContent = issues ? 'Review required' : !chosen ? 'No contacts' :
+    sources.length + (sources.length === 1 ? ' contact ready' : ' contacts ready');
+  byId('message').textContent = states.includes('Conflict') ? 'Rows 1 and 4 disagree on company. Choose which source to keep.' :
+    issues ? 'Row 3 has an incomplete address. Exclude it before planning.' :
+    !chosen ? 'Select at least one valid row.' : states.includes('Duplicate') ?
+    'Identical rows 2 and 5 contribute two sources to one contact.' : 'Each selected row maps to a distinct contact.';
+  byId('review').disabled = !ready;
+  byId('review').textContent = details ? 'Hide sources' : 'Inspect sources';
+  byId('result').textContent = details && ready ? sources.join('\n') : '';
+}
+byId('review').onclick = () => { details = !details; render(); };
+byId('reset').onclick = () => {
+  for (const box of document.querySelectorAll('input')) box.checked = true;
+  details = false;
+  render();
+};
+render();
+</script>
+</body>
+</html>
