@@ -9,6 +9,22 @@ Last updated: 2026-11-15
 An onboarding SDK for turning customer files and public websites into reviewed
 records, computed insights and a source-backed knowledge base.
 
+**Five CSV rows. Two contacts worth importing.** Decide which conflicting company to keep and follow each record back to its source.
+
+[![Contact review table highlights an invalid email, a duplicate and two conflicting rows](docs/launch/preview.png)](docs/launch/index.html)
+
+**[Open the offline demo](docs/launch/index.html)** · [Watch the 30-second walkthrough](docs/launch/demo.mp4) · [Five use cases](docs/launch/use-cases.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+
+On GitHub, use **Download raw file** on the demo and open the saved HTML in a browser. No sign-in, API key or server required. In this five-row simulation, uncheck rows 4 and 3. Inspect the remaining sources without writing data. For the SDK interface, try the [public playground](https://intakelet.vercel.app).
+
+**Install the [0.5.0 release](https://github.com/alvarovillalbaa/intakelet/releases/tag/v0.5.0)** in your Node.js 24+ application.
+
+```sh
+npm install https://github.com/alvarovillalbaa/intakelet/releases/download/v0.5.0/alvarovillalbaa-intakelet-0.5.0.tgz
+```
+
+---
+
 Implements the owner's Migration/Onboarding SDK brief: classify/import dropped
 information, generate insights/knowledge, and research a supplied URL. It is a
 new dedicated project; detailed API/interface choices are delegated judgment.
